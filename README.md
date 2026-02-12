@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Synthetic Learner Dashboard
 
-## Getting Started
+Frontend for the [Synthetic Learner Agent](https://github.com/rkoblic/synthetic-learner-agent) — an autonomous AI system that evaluates AI tutors by roleplaying as realistic students.
 
-First, run the development server:
+This dashboard lets you launch evaluations, watch them happen live, and browse past results with scores and recommendations.
+
+## Pages
+
+- **Launch** (`/`) — Pick a learner persona, select evaluation objectives, set max turns, and run
+- **Live** (`/live`) — Watch the evaluation in real-time: chat bubbles, agent observations, strategy pivots, and the final report
+- **Results** (`/results`) — Browse all past evaluations with scores, then drill into any result for the full report and conversation replay
+- **How It Works** (`/about`) — Explains the agentic architecture, the two-instance design, and what makes this a real agent
+
+## Setup
 
 ```bash
+npm install
+
+# Set the backend API URL
+echo 'NEXT_PUBLIC_API_URL=https://synthetic-learner-agent-production.up.railway.app' > .env.local
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 16 (App Router)
+- React 19, TypeScript
+- Tailwind CSS v4, shadcn/ui
+- Custom SSE hook for real-time streaming via POST + ReadableStream
 
-## Learn More
+## How It Connects to the Backend
 
-To learn more about Next.js, take a look at the following resources:
+The dashboard talks to the backend API (FastAPI on Railway):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Endpoint | What it does |
+|--------|----------|--------------|
+| GET | `/personas` | Load available learner personas |
+| GET | `/objectives` | Load evaluation objectives with rubrics |
+| POST | `/evaluate` | Start an evaluation, returns SSE event stream |
+| GET | `/results` | List past evaluations |
+| GET | `/results/{id}` | Get a single evaluation with full report |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The SSE stream uses `fetch` + `ReadableStream` (not `EventSource`) because the evaluation is started with a POST request containing the configuration.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deployed on Vercel. Set `NEXT_PUBLIC_API_URL` in Vercel environment variables.
