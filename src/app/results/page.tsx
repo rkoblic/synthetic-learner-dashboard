@@ -12,18 +12,32 @@ import type { EvaluationSummary } from "@/lib/types";
 export default function ResultsPage() {
   const [results, setResults] = useState<EvaluationSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchResults().then((r) => {
-      setResults(r);
-      setLoading(false);
-    });
+    fetchResults()
+      .then((r) => setResults(r))
+      .catch((err) => setError(err.message || "Failed to load results"))
+      .finally(() => setLoading(false));
   }, []);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-6 py-4 dark:border-red-800 dark:bg-red-950 max-w-md text-center">
+          <p className="text-sm font-medium text-red-700 dark:text-red-300 mb-1">
+            Failed to connect to the API
+          </p>
+          <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+        </div>
       </div>
     );
   }

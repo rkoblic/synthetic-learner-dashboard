@@ -18,15 +18,18 @@ export default function LaunchPage() {
   const [selectedObjectives, setSelectedObjectives] = useState<Set<string>>(new Set());
   const [maxTurns, setMaxTurns] = useState(8);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([fetchPersonas(), fetchObjectives()]).then(
-      ([p, o]) => {
+    Promise.all([fetchPersonas(), fetchObjectives()])
+      .then(([p, o]) => {
         setPersonas(p);
         setObjectives(o);
-        setLoading(false);
-      }
-    );
+      })
+      .catch((err) => {
+        setError(err.message || "Failed to load data from the API");
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const toggleObjective = (id: string, checked: boolean) => {
@@ -54,6 +57,22 @@ export default function LaunchPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-6 py-4 dark:border-red-800 dark:bg-red-950 max-w-md text-center">
+          <p className="text-sm font-medium text-red-700 dark:text-red-300 mb-1">
+            Failed to connect to the API
+          </p>
+          <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+        </div>
+        <p className="text-xs text-muted-foreground max-w-sm text-center">
+          Make sure <code className="font-mono bg-muted px-1 py-0.5 rounded">NEXT_PUBLIC_API_URL</code> is set in your environment variables.
+        </p>
       </div>
     );
   }
