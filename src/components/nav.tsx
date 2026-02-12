@@ -10,6 +10,7 @@ export function Nav() {
   const links = [
     { href: "/", label: "Launch" },
     { href: "/results", label: "Results" },
+    { href: "/about", label: "How It Works" },
   ];
 
   return (
